@@ -46,10 +46,10 @@ Giving autonomous AI agents access to Filecoin Pay rails today forces unsafe tra
 
 ## System Architecture
 
-![UCAN-Gate System Architecture](docs/diagrams/01-system-architecture.svg)
+![UCAN-Gate System Architecture](docs/diagrams/01-system-architecture.png)
 
 * **Full Sequence Diagrams:** See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for EIP-712 signing, WebAuthn challenge verification, crash recovery, and revocation race linearization.
-* **Crash-Safe Lifecycle:** See [docs/diagrams/02-tx-lifecycle.svg](docs/diagrams/02-tx-lifecycle.svg) and [docs/diagrams/03-verification-pipeline.svg](docs/diagrams/03-verification-pipeline.svg).
+* **Crash-Safe Lifecycle:** See [docs/diagrams/02-tx-lifecycle.png](docs/diagrams/02-tx-lifecycle.png) and [docs/diagrams/03-verification-pipeline.png](docs/diagrams/03-verification-pipeline.png).
 
 ---
 

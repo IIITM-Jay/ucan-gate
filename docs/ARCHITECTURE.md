@@ -2,7 +2,7 @@
 
 ## 1. End-to-End System Flow
 
-![System Architecture](diagrams/01-system-architecture.svg)
+![System Architecture](diagrams/01-system-architecture.png)
 
 ## 2. Cryptographic Signing Flows
 
@@ -49,7 +49,7 @@ sequenceDiagram
 
 ## 3. Crash-Safe Execution & Recovery
 
-![Transaction Lifecycle](diagrams/02-tx-lifecycle.svg)
+![Transaction Lifecycle](diagrams/02-tx-lifecycle.png)
 
 ### A. Happy-Path Invocation & Execution
 
@@ -106,7 +106,7 @@ sequenceDiagram
 
 ## 4. Independent Receipt Verification & Revocation Linearization
 
-![Verification Pipeline](diagrams/03-verification-pipeline.svg)
+![Verification Pipeline](diagrams/03-verification-pipeline.png)
 
 ### A. Multi-RPC Audit & Reconciliation
 
