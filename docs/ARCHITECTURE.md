@@ -24,6 +24,7 @@ sequenceDiagram
     Wallet-->>Codec: secp256k1 signature
     Codec->>Codec: Encode varsig header + canonical DAG-CBOR + reconstruct CID
     Codec-->>Agent: Signed UCAN delegation (owner private key never shared)
+    Note over Owner,Agent:  
 ```
 
 ### B. Delegation with a Passkey (WebAuthn)
@@ -45,6 +46,7 @@ sequenceDiagram
     Codec->>Codec: Verify challenge equality, origin, RP ID hash, UP/UV flags & low-S
     Codec->>Codec: Encode varsig header + canonical DAG-CBOR
     Codec-->>Agent: Signed UCAN delegation
+    Note over Owner,Agent:  
 ```
 
 ## 3. Crash-Safe Execution & Recovery
@@ -75,6 +77,7 @@ sequenceDiagram
     Worker->>Worker: Sign UCAN receipt (invocation CID + txHash + outcome)
     Worker->>Ledger: Append hash-linked receipt
     Worker-->>Agent: Receipt
+    Note over Agent,Ledger:  
 ```
 
 ### B. Crash Recovery (No Duplicate Payments)
@@ -102,6 +105,7 @@ sequenceDiagram
     else RPC sources disagree
         Worker->>Store: Hold in UNCERTAIN_HOLD and keep budget reserved
     end
+    Note over Worker,Pay:  
 ```
 
 ## 4. Independent Receipt Verification & Revocation Linearization
@@ -129,6 +133,7 @@ sequenceDiagram
     Verifier->>Verifier: Compare sources and check finality depth
     Verifier->>Verifier: Reconcile ledger against chain events
     Verifier-->>Auditor: Report with matched, missing and unexpected settlements
+    Note over Auditor,RPC2:  
 ```
 
 ### B. Revocation & Expiry Race Ordering
@@ -153,4 +158,5 @@ sequenceDiagram
             Gate-->>Gate: Return revoked error
         end
     end
+    Note over Owner,Worker:  
 ```
