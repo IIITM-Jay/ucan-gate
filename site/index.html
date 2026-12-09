@@ -87,6 +87,13 @@ h2{font-size:clamp(1.7rem,3.4vw,2.4rem);margin-bottom:12px}
 .st.now em::after{content:" ●";animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.2}}
 footer{padding:40px 0 50px;border-top:1px solid var(--bd);color:var(--mu);font-size:.92rem;text-align:center}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto}}
+
+.insp{margin-top:22px;background:var(--s);border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.insp-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;background:var(--s2);border-bottom:1px solid var(--bd)}
+.insp-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.itab{padding:6px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--s);color:var(--tx);font:600 .84rem var(--bd2);cursor:pointer}
+.itab[aria-selected=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.insp pre{margin:0;padding:16px;overflow-x:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;color:var(--tx)}
 </style>
 </head>
 <body>
@@ -141,6 +148,17 @@ footer{padding:40px 0 50px;border-top:1px solid var(--bd);color:var(--mu);font-s
 <p class="sub">Planned design, being validated in Phase 0. Verification stays off-chain, so there is nothing new to deploy on Filecoin.</p>
 <div class="pipe" id="pipe"></div>
 <div class="cap" id="cap2" aria-live="polite"></div>
+<div class="insp" aria-label="Sample UCAN-Gate protocol artifacts">
+  <div class="insp-bar">
+    <div class="insp-tabs" role="tablist">
+      <button class="itab" role="tab" aria-selected="true" data-art="del">1. EIP-712 Delegation</button>
+      <button class="itab" role="tab" aria-selected="false" data-art="inv">2. Agent Invocation</button>
+      <button class="itab" role="tab" aria-selected="false" data-art="rcp">3. Verified Receipt</button>
+    </div>
+    <span style="font-size:.82rem;color:var(--mu)">Illustrative Phase 0 schema</span>
+  </div>
+  <pre id="art-code"></pre>
+</div>
 </div></section>
 
 <section id="who"><div class="w">
@@ -233,6 +251,41 @@ function go(){els.forEach(function(e,i){e.classList.toggle("on",i===k)});$("cap2
 go();
 if(!matchMedia("(prefers-reduced-motion:reduce)").matches){setInterval(function(){k=(k+1)%steps.length;go()},3200)}
 document.querySelectorAll(".tab").forEach(function(t){t.onclick=function(){document.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-selected",x===t)});["p","s"].forEach(function(id){$(id).hidden=id!==t.dataset.t})}});
+
+var arts={
+  del:JSON.stringify({
+    iss:"did:pkh:eip155:314159:0x71C...9A4",
+    aud:"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+    att:[{with:"filecoinpay://314159/rail/42",can:"filecoinpay/settle",nb:{maxCumulativeUsdfc:"50000000",asset:"USDFC"}}],
+    exp:1796850000,
+    sig:{varsig:"0x340171...",profile:"eip712-secp256k1-v1",chainId:314159}
+  },null,2),
+  inv:JSON.stringify({
+    iss:"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+    aud:"did:web:gate.ucan-pay.example",
+    cmd:"/filecoinpay/settle",
+    args:{railId:42,amountUsdfc:"5000000"},
+    prf:["bafyreib2rxk3rybk3aobmv5dgudb4v6o4..."],
+    nonce:"9f8c2a1d"
+  },null,2),
+  rcp:JSON.stringify({
+    ran:"bafyreih7x9k2m4p1q8z5v3n6w0r2t4y6u8...",
+    out:{ok:{txHash:"0x9a4f...c81e",contract:"0xFilecoinPayV1",blockDepth:12,settledUsdfc:"5000000"}},
+    status:"FINALIZED",
+    ledgerPrev:"bafyreig4d2s8a1f3e5c7b9d0f2a4c6e8b0..."
+  },null,2)
+};
+var ac=$("art-code");
+if(ac){
+  ac.textContent=arts.del;
+  document.querySelectorAll(".itab").forEach(function(b){
+    b.onclick=function(){
+      document.querySelectorAll(".itab").forEach(function(x){x.setAttribute("aria-selected",x===b)});
+      ac.textContent=arts[b.dataset.art];
+    };
+  });
+}
+
 })();
 </script>
 </body>
