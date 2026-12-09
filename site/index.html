@@ -1,302 +1,239 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UCAN-Gate — Verifiable EIP-712/WebAuthn UCAN &amp; Filecoin Pay Execution</title>
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --surface: #131a26;
-      --surface-alt: #1a2333;
-      --border: #263248;
-      --text: #e6edf7;
-      --muted: #93a4bd;
-      --accent: #3b82f6;
-      --accent-soft: rgba(59, 130, 246, 0.14);
-      --green: #10b981;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--sans);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-
-    header {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(11, 15, 23, 0.88);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav {
-      display: flex; align-items: center; justify-content: space-between;
-      height: 64px;
-    }
-    .brand { font-weight: 700; font-size: 1.1rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
-    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-    .nav-links { display: flex; gap: 22px; font-size: 0.92rem; }
-    .nav-links a { color: var(--muted); }
-    .nav-links a:hover { color: var(--text); text-decoration: none; }
-
-    .hero { padding: 72px 0 56px; border-bottom: 1px solid var(--border); }
-    .badge {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 999px;
-      background: var(--accent-soft); border: 1px solid rgba(59, 130, 246, 0.35);
-      color: #93c5fd; font-size: 0.84rem; font-weight: 500; margin-bottom: 20px;
-    }
-    .badge span { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
-    h1 { font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.18; letter-spacing: -0.02em; margin-bottom: 18px; max-width: 860px; }
-    .lead { font-size: 1.12rem; color: var(--muted); max-width: 780px; margin-bottom: 28px; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 14px; }
-    .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 11px 20px; border-radius: 8px; font-weight: 600; font-size: 0.94rem;
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-    .btn:hover { transform: translateY(-1px); border-color: var(--accent); text-decoration: none; }
-    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-    section { padding: 60px 0; border-bottom: 1px solid var(--border); }
-    h2 { font-size: 1.65rem; letter-spacing: -0.015em; margin-bottom: 10px; }
-    .section-sub { color: var(--muted); margin-bottom: 32px; max-width: 760px; }
-
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 24px;
-    }
-    .card h3 { font-size: 1.08rem; margin-bottom: 10px; }
-    .card p { color: var(--muted); font-size: 0.94rem; }
-    .tag {
-      display: inline-block; font-family: var(--mono); font-size: 0.76rem;
-      padding: 3px 8px; border-radius: 6px; margin-bottom: 12px;
-      background: var(--surface-alt); border: 1px solid var(--border); color: #93c5fd;
-    }
-
-    .flow-box {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 24px;
-    }
-    .boundary-label {
-      font-family: var(--mono); font-size: 0.78rem; text-transform: uppercase;
-      letter-spacing: 0.06em; padding: 6px 12px; border-radius: 6px;
-      margin: 18px 0 12px; display: inline-block;
-    }
-    .b-auth { background: rgba(59, 130, 246, 0.15); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
-    .b-exec { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
-
-    .state-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .state-btn {
-      font-family: var(--mono); font-size: 0.82rem; padding: 8px 13px;
-      border-radius: 8px; border: 1px solid var(--border);
-      background: var(--surface-alt); color: var(--text); cursor: pointer;
-    }
-    .state-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .state-panel {
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: 8px; padding: 18px; font-size: 0.94rem;
-    }
-    .state-panel code { font-family: var(--mono); color: #93c5fd; }
-
-    .milestone {
-      background: var(--surface); border: 1px solid var(--border);
-      border-left: 4px solid var(--accent); border-radius: 10px;
-      padding: 22px 24px; margin-bottom: 16px;
-    }
-    .milestone-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-    .milestone-title { font-weight: 700; font-size: 1.06rem; }
-    .milestone-meta { font-family: var(--mono); font-size: 0.84rem; color: #93c5fd; }
-    .milestone ul { padding-left: 20px; color: var(--muted); font-size: 0.94rem; }
-    .milestone li { margin-bottom: 6px; }
-
-    .checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 12px; }
-    .check-item {
-      display: flex; gap: 12px; align-items: flex-start;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 14px 16px; font-size: 0.91rem;
-    }
-    .check-num {
-      font-family: var(--mono); font-size: 0.78rem; font-weight: 700;
-      min-width: 26px; height: 26px; border-radius: 6px;
-      display: flex; align-items: center; justify-content: center;
-      background: var(--accent-soft); color: #93c5fd;
-    }
-
-    footer { padding: 36px 0; color: var(--muted); font-size: 0.9rem; text-align: center; }
-    @media (max-width: 640px) { .nav-links { display: none; } }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UCAN-Gate: spending limits for AI agents on Filecoin</title>
+<meta name="claude:search" content="Landing page for UCAN-Gate, an open-source project that lets wallet owners give AI agents narrow, capped, expiring spending authority on Filecoin Pay instead of sharing a private key. It has a playable delegation demo, an animated flow, who benefits, why it is efficient and a roadmap. Similar in spirit to scoped API tokens or card spending limits for software agents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7fb;--s:#fff;--s2:#eaeff7;--bd:#d6deec;--tx:#0d1a2f;--mu:#52627c;--ac:#1f5eff;--acs:rgba(31,94,255,.1);--ok:#0a8f66;--oks:#e0f5ec;--no:#c93a3a;--nos:#fbe9e9;--hb:rgba(245,247,251,.9);--hd:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--bd2:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#09111f;--s:#101b2f;--s2:#17253d;--bd:#243556;--tx:#e8eefb;--mu:#98a9c6;--ac:#6b93ff;--acs:rgba(107,147,255,.14);--ok:#3ddba6;--oks:#0f2b2a;--no:#ff7b7b;--nos:#2e1a22;--hb:rgba(9,17,31,.9);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#09111f;--s:#101b2f;--s2:#17253d;--bd:#243556;--tx:#e8eefb;--mu:#98a9c6;--ac:#6b93ff;--acs:rgba(107,147,255,.14);--ok:#3ddba6;--oks:#0f2b2a;--no:#ff7b7b;--nos:#2e1a22;--hb:rgba(9,17,31,.9);color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 var(--bd2);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--hb)}
+a{color:var(--ac)}
+h1,h2,h3{font-family:var(--hd);line-height:1.12;letter-spacing:-.02em;margin:0}
+.w{max-width:1100px;margin:0 auto;padding:0 22px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--hb);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:62px}
+.logo{font:800 1.2rem var(--hd);display:flex;gap:9px;align-items:center;color:var(--tx);text-decoration:none}
+.logo i{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--ac),var(--ok));display:block}
+.nav nav{display:flex;gap:20px;font-size:.92rem}
+.nav nav a{color:var(--mu);text-decoration:none}.nav nav a:hover{color:var(--tx)}
+@media(max-width:760px){.nav nav a:not(.gh){display:none}}
+.btn{display:inline-block;padding:11px 20px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid var(--bd);background:var(--s);color:var(--tx);font-size:.95rem;cursor:pointer;font-family:inherit}
+.btn:hover{border-color:var(--ac)}.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px;border-radius:6px}
+.hero{padding:64px 0 54px;display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:40px}}
+.pill{display:inline-block;padding:5px 13px;border-radius:99px;background:var(--acs);color:var(--ac);font-size:.85rem;font-weight:600;margin-bottom:18px}
+h1{font-size:clamp(2.2rem,5vw,3.6rem);font-weight:800}
+.lead{font-size:1.15rem;color:var(--mu);margin:18px 0 26px;max-width:560px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.demo{background:var(--s);border:1px solid var(--bd);border-radius:18px;padding:22px;box-shadow:0 18px 50px rgba(13,26,47,.12)}
+.demo h3{font-size:1.1rem;margin-bottom:4px}.demo small{color:var(--mu)}
+.f{margin:16px 0 4px;display:flex;justify-content:space-between;font-weight:600;font-size:.92rem}
+input[type=range]{width:100%;accent-color:var(--ac)}
+select{width:100%;padding:9px;border-radius:8px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font:inherit}
+.bar{height:12px;border-radius:99px;background:var(--s2);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ok));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 8px}
+.acts .btn{padding:9px 6px;font-size:.88rem;text-align:center}
+.acts .btn.d{color:var(--no)}
+.log{min-height:150px;margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.log li{padding:8px 11px;border-radius:9px;font-size:.88rem;animation:pop .35s ease}
+.log .y{background:var(--oks);color:var(--ok)}.log .n{background:var(--nos);color:var(--no)}.log .i{color:var(--mu);background:var(--s2)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+section{padding:68px 0;border-top:1px solid var(--bd)}
+h2{font-size:clamp(1.7rem,3.4vw,2.4rem);margin-bottom:12px}
+.sub{color:var(--mu);max-width:680px;margin:0 0 34px;font-size:1.05rem}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.c{background:var(--s);border:1px solid var(--bd);border-radius:14px;padding:22px}
+.c h3{font-size:1.1rem;margin-bottom:8px}.c p{margin:0;color:var(--mu);font-size:.95rem}
+.c.bad{border-color:var(--no)}.c.bad h3{color:var(--no)}
+.cmp{width:100%;border-collapse:collapse;background:var(--s);border:1px solid var(--bd);border-radius:14px;overflow:hidden;margin-top:26px;font-size:.95rem}
+.cmp th,.cmp td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:top}
+.cmp th{background:var(--s2);font-family:var(--hd)}.cmp td:nth-child(2){color:var(--no)}.cmp td:nth-child(3){color:var(--ok);font-weight:600}
+.cmp-w{overflow-x:auto;border-radius:14px}
+.pipe{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.nd{flex:1 1 140px;padding:16px 12px;border-radius:14px;border:2px solid var(--bd);background:var(--s);text-align:center;font-weight:600;transition:all .4s}
+.nd span{display:block;font-size:1.6rem}
+.nd.on{border-color:var(--ac);background:var(--acs);transform:translateY(-6px)}
+.ar{color:var(--mu);font-size:1.3rem}
+@media(max-width:760px){.ar{display:none}}
+.cap{background:var(--s);border:1px solid var(--bd);border-left:5px solid var(--ac);border-radius:12px;padding:16px 20px;min-height:76px}
+.tabs{display:flex;gap:8px;margin-bottom:22px}
+.tab{padding:10px 20px;border-radius:99px;border:1px solid var(--bd);background:var(--s);color:var(--tx);font:600 .95rem var(--bd2);cursor:pointer}
+.tab[aria-selected=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.pn[hidden]{display:none}
+.who{display:flex;flex-direction:column;gap:10px}
+.who b{font-family:var(--hd);font-size:1.12rem}
+.get{background:var(--oks);color:var(--ok);padding:8px 11px;border-radius:9px;font-size:.88rem;font-weight:600}
+.chk{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.chk li{padding:14px 16px 14px 46px;background:var(--s);border:1px solid var(--bd);border-radius:12px;position:relative;font-size:.95rem}
+.chk li::before{content:"✓";position:absolute;left:14px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--oks);color:var(--ok);display:grid;place-items:center;font-weight:800}
+.lim{margin-top:26px;background:var(--nos);border:1px solid var(--no);border-radius:14px;padding:20px 24px}
+.lim h3{color:var(--no);margin-bottom:8px;font-size:1.1rem}.lim ul{margin:0;padding-left:20px;color:var(--tx);font-size:.95rem}
+.tl{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.st{background:var(--s);border:1px solid var(--bd);border-radius:14px;padding:20px;position:relative}
+.st.now{border-color:var(--ac);box-shadow:0 0 0 4px var(--acs)}
+.st b{font-family:var(--hd);display:block;margin-bottom:4px}.st em{font-style:normal;color:var(--ac);font-weight:700;font-size:.85rem}.st p{margin:8px 0 0;color:var(--mu);font-size:.92rem}
+.st.now em::after{content:" ●";animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.2}}
+footer{padding:40px 0 50px;border-top:1px solid var(--bd);color:var(--mu);font-size:.92rem;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto}}
+</style>
 </head>
 <body>
-  <header>
-    <div class="container nav">
-      <div class="brand"><span class="brand-dot"></span> UCAN-Gate</div>
-      <nav class="nav-links">
-        <a href="#status">Current Stage</a>
-        <a href="#architecture">Architecture</a>
-        <a href="#roadmap">15-Week Plan</a>
-        <a href="#readiness">Acceptance Gate</a>
-        <a href="https://github.com/IIITM-Jay/ucan-gate" target="_blank" rel="noopener">GitHub</a>
-      </nav>
-    </div>
-  </header>
+<header><div class="w nav">
+<a class="logo" href="#top"><i></i>UCAN-Gate</a>
+<nav><a href="#problem">Problem</a><a href="#how">How it works</a><a href="#who">Who benefits</a><a href="#why">Why integrate</a><a href="#road">Roadmap</a><a class="gh" href="https://github.com/IIITM-Jay/ucan-gate" target="_blank" rel="noopener">GitHub</a></nav>
+</div></header>
 
-  <main class="container">
-    <section class="hero">
-      <div class="badge"><span></span> Phase 0: Ecosystem Research, Current System Study &amp; Architecture Design (FIL-PGF RFP 3)</div>
-      <h1>Verifiable Wallet-Signed UCAN Authorization &amp; Receipt Auditing for Filecoin Pay Agents</h1>
-      <p class="lead">
-        UCAN-Gate bridges mainstream EVM wallets (EIP-712) and WebAuthn Passkeys with User Controlled Authorization Networks (UCAN), finalizes receipt semantics with <code>ucan-wg/receipt</code>, and enforces crash-safe, auditable execution for autonomous AI agents interacting with <code>FilecoinPayV1</code>.
-      </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/IIITM-Jay/ucan-gate" target="_blank" rel="noopener">View GitHub Repository</a>
-        <a class="btn" href="https://github.com/IIITM-Jay/ucan-gate/blob/main/docs/PROBLEM_STATEMENT.md" target="_blank" rel="noopener">Problem Statement</a>
-        <a class="btn" href="https://github.com/IIITM-Jay/ucan-gate/blob/main/docs/METHODOLOGY.md" target="_blank" rel="noopener">Technical Methodology</a>
-      </div>
-    </section>
+<main id="top">
+<div class="w hero">
+<div>
+<span class="pill">Open source · Phase 0 · built for Filecoin Pay</span>
+<h1>Give AI agents spending power, not your keys.</h1>
+<p class="lead">Today an agent that pays for storage needs your private key or a blanket allowance. UCAN-Gate lets you sign a small, capped, expiring permission instead, and gives you a receipt you can check against the chain.</p>
+<div class="row"><a class="btn p" href="#how">See how it works</a><a class="btn" href="https://github.com/IIITM-Jay/ucan-gate" target="_blank" rel="noopener">View on GitHub</a></div>
+</div>
+<div class="demo" aria-label="Interactive delegation demo">
+<h3>Try it: your agent’s permission</h3>
+<small>Illustrative simulation. No real keys or funds.</small>
+<div class="f"><label for="cap">Spend cap</label><span id="capv">50 USDFC</span></div>
+<input id="cap" type="range" min="10" max="100" step="10" value="50">
+<div class="f"><label for="ttl">Valid for</label></div>
+<select id="ttl"><option value="1">1 hour</option><option value="6">6 hours</option><option value="24">24 hours</option></select>
+<div class="f"><span>Budget used</span><span id="used">0 / 50</span></div>
+<div class="bar"><i id="fill"></i></div>
+<div class="acts">
+<button class="btn" data-pay="5">Agent pays 5</button><button class="btn" data-pay="30">Agent pays 30</button><button class="btn" data-pay="80">Agent pays 80</button>
+<button class="btn d" id="rev">Revoke</button><button class="btn" id="exp">Skip past expiry</button><button class="btn" id="rst">Reset</button>
+</div>
+<ul class="log" id="log" aria-live="polite"><li class="i">Sign the permission, then watch what the agent can and cannot do.</li></ul>
+</div>
+</div>
 
-    <section id="status">
-      <h2>Current Stage &amp; Baseline Study</h2>
-      <p class="section-sub">
-        We are in <strong>Phase 0 (Pre-Implementation Study &amp; Specification Design)</strong> under Filecoin Public Goods Funding R&amp;D RFP 3, auditing existing UCAN and Filecoin Pay primitives before freezing protocol codecs.
-      </p>
-      <div class="grid-3">
-        <div class="card">
-          <div class="tag">1. Wallet &amp; Passkey Gap</div>
-          <h3>EIP-712 &amp; WebAuthn Varsig</h3>
-          <p>EIP-712 typed-data hashing and canonical DAG-CBOR UCAN envelopes are not interchangeable. We specify deterministic schemas for both delegations and invocations, <code>varsig</code> identification, EVM identity profiles, and strict WebAuthn challenge/RP ID/origin and canonical low-S signature checks.</p>
-        </div>
-        <div class="card">
-          <div class="tag">2. Receipt &amp; Audit Gap</div>
-          <h3>Receipt Spec &amp; Chain Reconciliation</h3>
-          <p>Building on UCAN Invocation v1.0.0, <code>ucan-wg/receipt</code>, and <code>fil-forge/ucantone</code>, we resolve multi-attempt linkage, failed-execution receipts, key rotation, and reorgs—separating executor attestations from independent Filecoin RPC settlement verification.</p>
-        </div>
-        <div class="card">
-          <div class="tag">3. Execution Safety Gap</div>
-          <h3>Atomic Spend &amp; Crash Recovery</h3>
-          <p>Off-chain caveats alone cannot stop concurrent overspending or broadcast crash double-payments. Our receiving service enforces atomic reservation, pre-broadcast signed transaction persistence, and explicit service-vs-contract trust boundaries on <code>FilecoinPayV1</code>.</p>
-        </div>
-      </div>
-    </section>
+<section id="problem"><div class="w">
+<h2>Paying agents today forces a bad choice</h2>
+<p class="sub">Agents are starting to buy storage and retrieval on their own. The tools for limiting them have not caught up.</p>
+<div class="g">
+<div class="c bad"><h3>Share the private key</h3><p>One buggy step or prompt injection and the whole wallet is exposed.</p></div>
+<div class="c bad"><h3>Sign a broad allowance</h3><p>The permission is far bigger and lasts far longer than the job needs.</p></div>
+<div class="c bad"><h3>No reliable proof afterwards</h3><p>Receipts are unfinished, so when something looks wrong, nobody can show what really happened.</p></div>
+</div>
+<div class="cmp-w"><table class="cmp"><thead><tr><th></th><th>Today</th><th>With UCAN-Gate</th></tr></thead><tbody>
+<tr><td><b>Authority</b></td><td>Whole wallet or unlimited allowance</td><td>One capability, capped, expiring</td></tr>
+<tr><td><b>What you sign</b></td><td>Opaque bytes</td><td>Readable fields in your wallet (Passkeys sign a challenge)</td></tr>
+<tr><td><b>A crash mid-payment</b></td><td>Risk of paying twice or losing track</td><td>Signed transaction saved first, only that one is retried</td></tr>
+<tr><td><b>Proof</b></td><td>Trust the agent’s word</td><td>Signed receipt checked against chain events</td></tr>
+</tbody></table></div>
+</div></section>
 
-    <section id="architecture">
-      <h2>Two Trust Boundaries &amp; Execution State Machine</h2>
-      <p class="section-sub">
-        UCAN-Gate preserves authorization constraints from wallet signature to on-chain settlement while keeping UCAN verification off-chain as specified by RFP 3. Click any state below to inspect its invariants:
-      </p>
+<section id="how"><div class="w">
+<h2>How it works</h2>
+<p class="sub">Planned design, being validated in Phase 0. Verification stays off-chain, so there is nothing new to deploy on Filecoin.</p>
+<div class="pipe" id="pipe"></div>
+<div class="cap" id="cap2" aria-live="polite"></div>
+</div></section>
 
-      <div class="flow-box">
-        <div class="boundary-label b-auth">Boundary 1: Off-Chain Authorization &amp; Atomic Reservation</div>
-        <p style="color: var(--muted); font-size: 0.94rem; margin-bottom: 14px;">
-          Wallet Owner (EIP-712 / WebAuthn) &rarr; Canonical <code>varsig</code> DAG-CBOR Delegation &rarr; MCP Agent Invocation &rarr; Signature, Credential, Expiry, Revocation &amp; Monotonic Caveat Validation.
-        </p>
+<section id="who"><div class="w">
+<h2>Who benefits</h2>
+<p class="sub">Primary users feel the problem every day. Secondary groups gain from shared standards and test suites.</p>
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" aria-selected="true" data-t="p">Primary</button>
+<button class="tab" role="tab" aria-selected="false" data-t="s">Secondary</button>
+</div>
+<div class="g pn" id="p">
+<div class="c who"><b>Wallet owners and treasuries</b><p>People and teams who want agents to pay for storage without risking the whole wallet.</p><div class="get">Gets: limits you can read and revoke</div></div>
+<div class="c who"><b>AI agent and MCP developers</b><p>Builders whose agents need to pay Storage Providers safely.</p><div class="get">Gets: a ready authorization and receipt layer</div></div>
+<div class="c who"><b>Filecoin Pay and USDFC teams</b><p>Teams growing paid onchain deals that agents will increasingly drive.</p><div class="get">Gets: a safer way to onboard agent spending</div></div>
+</div>
+<div class="g pn" id="s" hidden>
+<div class="c who"><b>UCAN maintainers</b><p>Working-group and library authors in JS, Rust and Go.</p><div class="get">Gets: spec proposals and shared test vectors</div></div>
+<div class="c who"><b>Wallet vendors</b><p>Teams that want readable, standard prompts for delegation.</p><div class="get">Gets: a documented EIP-712 profile</div></div>
+<div class="c who"><b>Services and Storage Providers</b><p>Anyone who accepts agent payments.</p><div class="get">Gets: receipts they can verify themselves</div></div>
+<div class="c who"><b>Auditors and compliance</b><p>People who must answer “who allowed this?”</p><div class="get">Gets: a checkable trail from permission to settlement</div></div>
+<div class="c who"><b>Other ecosystems</b><p>Projects with the same agent-payment problem.</p><div class="get">Gets: open specs and fixtures to reuse</div></div>
+</div>
+</div></section>
 
-        <div class="boundary-label b-exec">Boundary 2: Crash-Safe Execution &amp; Dual-Layer Receipt Audit</div>
-        <div class="state-tabs" role="tablist">
-          <button class="state-btn active" onclick="showState('RESERVED', this)">1. RESERVED</button>
-          <button class="state-btn" onclick="showState('SIGNED', this)">2. SIGNED</button>
-          <button class="state-btn" onclick="showState('SUBMITTING', this)">3. SUBMITTING</button>
-          <button class="state-btn" onclick="showState('CONFIRMED', this)">4. CONFIRMED</button>
-          <button class="state-btn" onclick="showState('RECEIPT_ISSUED', this)">5. RECEIPT_ISSUED</button>
-          <button class="state-btn" onclick="showState('FAILURE_STATES', this)">Failure / Hold States</button>
-        </div>
-        <div class="state-panel" id="state-panel"></div>
-      </div>
-    </section>
+<section id="eff"><div class="w">
+<h2>Why it is efficient</h2>
+<p class="sub">Designed to remove work, not add it.</p>
+<div class="g">
+<div class="c"><h3>No on-chain verifier</h3><p>Permissions are checked off-chain, so authorization checks cost no gas and need no new contracts.</p></div>
+<div class="c"><h3>Sign once, limit many actions</h3><p>One readable approval covers a defined set of agent actions inside a cap and a time window.</p></div>
+<div class="c"><h3>Reuse, don’t rebuild</h3><p>Built on UCAN, EIP-712 and WebAuthn, with shared test vectors so each team skips the guesswork.</p></div>
+<div class="c"><h3>Fewer payment incidents</h3><p>Reserve before spending and persist before broadcasting, so crashes and retries cannot double-pay.</p></div>
+<div class="c"><h3>Cheaper audits</h3><p>Receipts reconcile against chain events, which makes disputes quicker to settle.</p></div>
+</div>
+</div></section>
 
-    <section id="roadmap">
-      <h2>Development-to-Deployment Roadmap (15 Weeks)</h2>
-      <p class="section-sub">
-        Structured into three verifiable engineering milestones ($28,000 USDC total request) anchored on reproducible conformance fixtures and review-ready upstream pull requests.
-      </p>
+<section id="why"><div class="w">
+<h2>Why integrate it</h2>
+<p class="sub">Built so a team can adopt it step by step.</p>
+<ul class="chk">
+<li>The agent never holds your private key or operator rights.</li>
+<li>Open source under MIT and Apache-2.0, developed in public.</li>
+<li>Standards-based: UCAN, Varsig, EIP-712, WebAuthn, DAG-CBOR.</li>
+<li>Cross-language fixtures planned for JavaScript and Rust, with Go as a stretch.</li>
+<li>Reference MCP agent and CLI on Filecoin Calibration.</li>
+<li>A published threat model and honest support matrix.</li>
+</ul>
+<div class="lim"><h3>What it does not do</h3><ul>
+<li>It does not cap spending on a rail that other permitted parties can settle. Limits apply to the requests this service accepts.</li>
+<li>A receipt is the executor’s signed statement until it is checked against the chain.</li>
+<li>Passkeys sign a challenge and cannot display readable text.</li>
+<li>Upstream spec changes depend on the maintainers.</li></ul></div>
+</div></section>
 
-      <div class="milestone">
-        <div class="milestone-head">
-          <span class="milestone-title">Milestone 1 — Cryptographic Varsig Profiles, Codec &amp; Feasibility Audit</span>
-          <span class="milestone-meta">Weeks 1–5 &bull; $9,000 USDC</span>
-        </div>
-        <ul>
-          <li>Audit JS (<code>ucanto</code>), Rust (<code>rs-ucan</code>), and Go (<code>fil-forge/ucantone</code> / <code>go-ucan</code>) and publish an evidence-backed feasibility matrix (native vs. adapter-backed vs. new implementation).</li>
-          <li>Formalize EIP-712 and WebAuthn <code>varsig</code> schemas for delegations and invocations and publish <code>@ucan-gate/varsig-codec</code> (MIT/Apache-2.0).</li>
-          <li>Submit review-ready editorial and technical specification proposals to <code>ucan-wg/spec</code>.</li>
-        </ul>
-      </div>
+<section id="road"><div class="w">
+<h2>Roadmap</h2>
+<p class="sub">Fifteen weeks across three milestones, after the current research phase.</p>
+<div class="tl">
+<div class="st now"><em>Now</em><b>Phase 0: research</b><p>Audit UCAN and library support, study the Filecoin Pay contract, write the threat model.</p></div>
+<div class="st"><em>Weeks 1–5</em><b>Signing profiles</b><p>EIP-712 and WebAuthn Varsig spec, TypeScript codec, support matrix.</p></div>
+<div class="st"><em>Weeks 6–10</em><b>Receipts and verifier</b><p>Receipt spec proposals, verifier, hash-linked ledger, test vectors.</p></div>
+<div class="st"><em>Weeks 11–15</em><b>Calibration demo</b><p>Crash-aware service, MCP agent tool, CLI, docs.</p></div>
+</div>
+<div class="row" style="margin-top:34px"><a class="btn p" href="https://github.com/IIITM-Jay/ucan-gate" target="_blank" rel="noopener">Review the design on GitHub</a></div>
+</div></section>
+</main>
 
-      <div class="milestone">
-        <div class="milestone-head">
-          <span class="milestone-title">Milestone 2 — Receipt Specification Finalization &amp; Dual-Layer Verifier</span>
-          <span class="milestone-meta">Weeks 6–10 &bull; $10,000 USDC</span>
-        </div>
-        <ul>
-          <li>Submit review-ready specification completion PRs to <code>ucan-wg/receipt</code> covering provenance, failed executions, key rotation, and reorgs.</li>
-          <li>Release <code>@ucan-gate/receipt-verifier</code> combining a hash-linked authenticated receipt ledger with independent Filecoin RPC settlement verification.</li>
-          <li>Publish canonical JSON and DAG-CBOR conformance vectors validated across JS, Rust, and Go test harnesses.</li>
-        </ul>
-      </div>
+<footer><div class="w">UCAN-Gate · Open-source protocol R&amp;D by <a href="https://sites.google.com/view/jay-dev-jha" target="_blank" rel="noopener">Jay Dev Jha</a> · MIT / Apache-2.0</div></footer>
 
-      <div class="milestone">
-        <div class="milestone-head">
-          <span class="milestone-title">Milestone 3 — Crash-Aware Filecoin Pay Calibration Demonstration</span>
-          <span class="milestone-meta">Weeks 11–15 &bull; $9,000 USDC</span>
-        </div>
-        <ul>
-          <li>Validate the deployed Calibration <code>FilecoinPayV1</code> ABI and caller restrictions, scoping the agent flow strictly to an authorized pre-existing rail without operator privileges.</li>
-          <li>Deploy the off-chain authorization service with atomic budget reservation, pre-broadcast signed transaction persistence, and revocation linearization.</li>
-          <li>Ship a reproducible MCP agent tool, CLI walkthrough, threat model, and developer documentation.</li>
-        </ul>
-      </div>
-    </section>
-
-    <section id="readiness">
-      <h2>12-Point Technical Readiness Checklist</h2>
-      <p class="section-sub">Mandatory engineering acceptance criteria governing final delivery.</p>
-      <div class="checklist">
-        <div class="check-item"><span class="check-num">01</span><span>Deterministic EIP-712 &amp; WebAuthn signing and verification vectors for delegations and invocations.</span></div>
-        <div class="check-item"><span class="check-num">02</span><span>Unambiguous mapping between typed data, canonical DAG-CBOR, <code>varsig</code> headers, and CID reconstruction.</span></div>
-        <div class="check-item"><span class="check-num">03</span><span>Strict credential binding, canonical low-S signature checks, audience, expiry, and caveat attenuation.</span></div>
-        <div class="check-item"><span class="check-num">04</span><span>Atomic invocation reservation and cumulative service-side budget enforcement under concurrent load.</span></div>
-        <div class="check-item"><span class="check-num">05</span><span>Multi-worker replay rejection via shared <code>invocation_cid</code> uniqueness constraints.</span></div>
-        <div class="check-item"><span class="check-num">06</span><span>Verified <code>FilecoinPayV1</code> Calibration ABI, caller permissions, and rail parameters prior to execution.</span></div>
-        <div class="check-item"><span class="check-num">07</span><span>Zero agent access to wallet private keys or rail-creation, rate-increase, or withdrawal powers.</span></div>
-        <div class="check-item"><span class="check-num">08</span><span>Cryptographic binding of invocation, delegation chain, executor ID, tx hash, and outcome in receipts.</span></div>
-        <div class="check-item"><span class="check-num">09</span><span>Independent RPC verification of status, contract address, canonical block depth, and event logs.</span></div>
-        <div class="check-item"><span class="check-num">10</span><span>Crash recovery via pre-broadcast <code>SIGNED</code> transaction persistence and same-tx rebroadcast.</span></div>
-        <div class="check-item"><span class="check-num">11</span><span>Explicit handling of revocation races, expiry, RPC disagreement, replacement txs, and chain reorgs.</span></div>
-        <div class="check-item"><span class="check-num">12</span><span>Reproducible Calibration demo, public docs, and review-ready upstream PRs to <code>ucan-wg</code>.</span></div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container">
-      UCAN-Gate &bull; Open-Source Protocol R&amp;D by <a href="https://sites.google.com/view/jay-dev-jha" target="_blank" rel="noopener">Jay Dev Jha</a> &bull; Dual MIT / Apache-2.0
-    </div>
-  </footer>
-
-  <script>
-    const states = {
-      RESERVED: "<strong>RESERVED:</strong> Within a single atomic database transaction, the receiving service deduplicates <code>invocation_cid</code>, verifies revocation status and expiry, and reserves the invocation's USDFC budget against the delegation's cumulative service cap.",
-      SIGNED: "<strong>SIGNED (Pre-Broadcast Persistence):</strong> Before touching the network, the worker constructs and signs the raw EVM transaction targeting <code>FilecoinPayV1</code>, persisting the raw signed bytes, sender, nonce, and <code>txHash</code> to disk.",
-      SUBMITTING: "<strong>SUBMITTING:</strong> Revocation is re-checked immediately prior to the irreversible broadcast boundary, and the persisted raw signed transaction is broadcast to Filecoin Calibration RPC.",
-      CONFIRMED: "<strong>CONFIRMED:</strong> The transaction is included in the canonical chain past the required confirmation depth, and ABI-decoded settlement logs are verified against delegated rail and asset parameters.",
-      RECEIPT_ISSUED: "<strong>RECEIPT_ISSUED:</strong> The executor signs a finalized UCAN Receipt binding <code>invocation_cid</code>, delegation provenance, <code>txHash</code>, and outcome, appending it to a hash-linked checkpointed ledger.",
-      FAILURE_STATES: "<strong>Explicit Failure &amp; Hold States:</strong> <code>REJECTED_PRE_BROADCAST</code> and <code>REVERTED_CONFIRMED</code> release reserved budget safely, whereas <code>UNCERTAIN_HOLD</code> retains the reservation and recovers by querying or rebroadcasting the exact persisted <code>SIGNED</code> transaction—never creating a duplicate payment."
-    };
-    function showState(key, btn) {
-      document.getElementById("state-panel").innerHTML = states[key];
-      document.querySelectorAll(".state-btn").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-    }
-    showState("RESERVED");
-  </script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},cap=$("cap"),log=$("log"),spent=0,n=0,revoked=false,expired=false;
+function add(t,c){var l=document.createElement("li");l.className=c;l.textContent=t;log.prepend(l);while(log.children.length>5)log.lastChild.remove()}
+function draw(){var c=+cap.value;$("capv").textContent=c+" USDFC";$("used").textContent=spent+" / "+c;$("fill").style.width=Math.min(100,spent/c*100)+"%"}
+function pay(a){var c=+cap.value;
+if(revoked)return add("Blocked: you revoked this permission.","n");
+if(expired)return add("Blocked: the permission has expired.","n");
+if(spent+a>c)return add("Blocked: "+a+" is more than the "+(c-spent)+" left.","n");
+spent+=a;n++;add("Receipt #"+n+": paid "+a+" USDFC, "+(c-spent)+" left.","y");draw()}
+document.querySelectorAll("[data-pay]").forEach(function(b){b.onclick=function(){pay(+b.dataset.pay)}});
+cap.oninput=function(){if(+cap.value<spent)cap.value=Math.ceil(spent/10)*10;draw()};
+$("ttl").onchange=function(){add("Permission now valid for "+this.value+" hour"+(this.value>1?"s":"")+".","i")};
+$("rev").onclick=function(){revoked=true;add("Permission revoked. Later requests are refused.","i")};
+$("exp").onclick=function(){expired=true;add("Time moved past the expiry.","i")};
+$("rst").onclick=function(){spent=0;n=0;revoked=false;expired=false;log.innerHTML="";add("Fresh permission signed. Try the agent buttons.","i");draw()};
+draw();
+var steps=[["✍️","Owner signs","You approve a narrow permission in your wallet or with a Passkey: which action, how much, until when."],["🤖","Agent asks","The agent presents that permission with each request. It never sees your key."],["🛡️","Gate checks","The service verifies the signature, scope, expiry and revocation, then reserves the budget in one atomic step."],["⛓️","Filecoin Pay settles","The transaction is signed and saved before it is sent, so a crash can only retry that same transaction."],["🧾","Receipt verified","A signed receipt is compared with independent chain events before it counts as proof."]];
+var p=$("pipe"),k=0,els=[];
+steps.forEach(function(s,i){var d=document.createElement("div");d.className="nd";d.innerHTML="<span>"+s[0]+"</span>"+s[1];p.appendChild(d);els.push(d);if(i<steps.length-1){var a=document.createElement("div");a.className="ar";a.textContent="›";p.appendChild(a)}d.onclick=function(){k=i;go()}});
+function go(){els.forEach(function(e,i){e.classList.toggle("on",i===k)});$("cap2").innerHTML="<b>"+steps[k][1]+".</b> "+steps[k][2]}
+go();
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches){setInterval(function(){k=(k+1)%steps.length;go()},3200)}
+document.querySelectorAll(".tab").forEach(function(t){t.onclick=function(){document.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-selected",x===t)});["p","s"].forEach(function(id){$(id).hidden=id!==t.dataset.t})}});
+})();
+</script>
 </body>
 </html>
