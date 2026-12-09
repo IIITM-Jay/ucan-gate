@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" width="920" height="520">
+  <rect width="920" height="520" rx="12" fill="#0d1117"/>
+  <text x="460" y="36" fill="#f0f6fc" font-family="system-ui,-apple-system,sans-serif" font-size="18" font-weight="700" text-anchor="middle">UCAN-Gate: Two-Boundary Architecture &amp; Independent Audit Flow</text>
+
+  <rect x="30" y="60" width="260" height="120" rx="10" fill="#161b22" stroke="#388bfd" stroke-width="1.5"/>
+  <text x="160" y="84" fill="#58a6ff" font-family="monospace" font-size="12" font-weight="700" text-anchor="middle">1. WALLET SIGNING LAYER</text>
+  <text x="160" y="110" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">EVM Wallet (EIP-712 / secp256k1)</text>
+  <text x="160" y="132" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Passkey (WebAuthn / P-256)</text>
+  <text x="160" y="158" fill="#8b949e" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">Owner keys stay in wallet</text>
+
+  <line x1="290" y1="120" x2="330" y2="120" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="330" y="60" width="260" height="120" rx="10" fill="#161b22" stroke="#a371f7" stroke-width="1.5"/>
+  <text x="460" y="84" fill="#d2a8ff" font-family="monospace" font-size="12" font-weight="700" text-anchor="middle">2. VARSIG CODEC LAYER</text>
+  <text x="460" y="110" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Deterministic DAG-CBOR Envelope</text>
+  <text x="460" y="132" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Varsig Header + CID Reconstruction</text>
+  <text x="460" y="158" fill="#8b949e" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">@ucan-gate/varsig-codec</text>
+
+  <line x1="590" y1="120" x2="630" y2="120" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="630" y="60" width="260" height="120" rx="10" fill="#161b22" stroke="#f85149" stroke-width="1.5"/>
+  <text x="760" y="84" fill="#ff7b72" font-family="monospace" font-size="12" font-weight="700" text-anchor="middle">3. AGENT RUNTIME (UNTRUSTED)</text>
+  <text x="760" y="110" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">AI Agent / MCP Tool</text>
+  <text x="760" y="132" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Signs Scoped UCAN Invocation</text>
+  <text x="760" y="158" fill="#8b949e" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">Attenuated caveats + short expiry</text>
+
+  <line x1="760" y1="180" x2="760" y2="220" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="30" y="220" width="860" height="115" rx="10" fill="#121d2f" stroke="#388bfd" stroke-width="2"/>
+  <text x="50" y="245" fill="#58a6ff" font-family="monospace" font-size="12" font-weight="700">BOUNDARY 1: OFF-CHAIN AUTHORIZATION &amp; ATOMIC RESERVATION (UCAN-GATE SERVICE)</text>
+  <rect x="50" y="260" width="250" height="58" rx="6" fill="#161b22" stroke="#30363d"/>
+  <text x="175" y="284" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="12" font-weight="600" text-anchor="middle">1. Verify Chain &amp; Caveats</text>
+  <text x="175" y="303" fill="#8b949e" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">Sig, DID, audience, expiry, revocation</text>
+
+  <rect x="335" y="260" width="250" height="58" rx="6" fill="#161b22" stroke="#30363d"/>
+  <text x="460" y="284" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="12" font-weight="600" text-anchor="middle">2. Atomic Budget &amp; Replay Guard</text>
+  <text x="460" y="303" fill="#8b949e" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">Invocation CID dedup + service cap</text>
+
+  <rect x="620" y="260" width="250" height="58" rx="6" fill="#161b22" stroke="#30363d"/>
+  <text x="745" y="284" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="12" font-weight="600" text-anchor="middle">3. Pre-Broadcast Persistence</text>
+  <text x="745" y="303" fill="#8b949e" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">Save raw signed tx before broadcast</text>
+
+  <line x1="250" y1="335" x2="250" y2="375" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="670" y1="335" x2="670" y2="375" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="30" y="375" width="410" height="115" rx="10" fill="#12261e" stroke="#3fb950" stroke-width="2"/>
+  <text x="50" y="400" fill="#56d364" font-family="monospace" font-size="12" font-weight="700">BOUNDARY 2: FILECOIN SETTLEMENT</text>
+  <text x="50" y="426" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="13">• Worker calls scoped FilecoinPayV1 rail op</text>
+  <text x="50" y="448" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="13">• Waits for canonical confirmation depth</text>
+  <text x="50" y="470" fill="#8b949e" font-family="system-ui,sans-serif" font-size="12">• Signs UCAN Receipt (invocation CID + txHash)</text>
+
+  <rect x="480" y="375" width="410" height="115" rx="10" fill="#1f1d14" stroke="#d29922" stroke-width="2"/>
+  <text x="500" y="400" fill="#e3b341" font-family="monospace" font-size="12" font-weight="700">INDEPENDENT AUDIT &amp; RECONCILIATION</text>
+  <text x="500" y="426" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="13">• Hash-linked ledger + signed checkpoints</text>
+  <text x="500" y="448" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="13">• Multi-RPC canonical event verification</text>
+  <text x="500" y="470" fill="#8b949e" font-family="system-ui,sans-serif" font-size="12">• @ucan-gate/receipt-verifier audit report</text>
+
+  <line x1="440" y1="432" x2="480" y2="432" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#8b949e"/>
+    </marker>
+  </defs>
+</svg>

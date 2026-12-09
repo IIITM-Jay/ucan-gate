@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 290" width="920" height="290">
+  <rect width="920" height="290" rx="12" fill="#0d1117"/>
+  <text x="460" y="34" fill="#f0f6fc" font-family="system-ui,-apple-system,sans-serif" font-size="17" font-weight="700" text-anchor="middle">Dual-Layer Receipt &amp; Settlement Verification Pipeline</text>
+
+  <rect x="35" y="70" width="265" height="80" rx="8" fill="#161b22" stroke="#388bfd" stroke-width="1.6"/>
+  <text x="167" y="96" fill="#58a6ff" font-family="monospace" font-size="12" font-weight="700" text-anchor="middle">GATE 1: UCAN AUTHORITY</text>
+  <text x="167" y="118" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Delegation signatures, expiry,</text>
+  <text x="167" y="136" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">attenuation &amp; caveat scope</text>
+
+  <line x1="300" y1="110" x2="330" y2="110" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="330" y="70" width="265" height="80" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
+  <text x="462" y="96" fill="#d2a8ff" font-family="monospace" font-size="12" font-weight="700" text-anchor="middle">GATE 2: EXECUTOR ATTESTATION</text>
+  <text x="462" y="118" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Receipt signature, key validity,</text>
+  <text x="462" y="136" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">invocation CID &amp; ledger hash link</text>
+
+  <line x1="595" y1="110" x2="625" y2="110" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="625" y="70" width="260" height="80" rx="8" fill="#12261e" stroke="#3fb950" stroke-width="1.6"/>
+  <text x="755" y="96" fill="#56d364" font-family="monospace" font-size="12" font-weight="700" text-anchor="middle">GATE 3: CHAIN RECONCILIATION</text>
+  <text x="755" y="118" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Multi-RPC tx status, depth,</text>
+  <text x="755" y="136" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">contract address &amp; decoded logs</text>
+
+  <rect x="35" y="185" width="850" height="72" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="460" y="213" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="13" font-weight="600" text-anchor="middle">Verification Outcomes</text>
+  <text x="460" y="237" fill="#8b949e" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">✅ FINALIZED (all 3 gates pass)   |   ⏳ UNCERTAIN (awaiting depth / RPC agreement)   |   ⚠️ FAILED (reverted on-chain)   |   ❌ REJECTED (invalid auth or mismatch)</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#8b949e"/>
+    </marker>
+  </defs>
+</svg>
