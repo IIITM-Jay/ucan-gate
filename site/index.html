@@ -155,7 +155,7 @@ footer{padding:40px 0 50px;border-top:1px solid var(--bd);color:var(--mu);font-s
       <button class="itab" role="tab" aria-selected="false" data-art="inv">2. Agent Invocation</button>
       <button class="itab" role="tab" aria-selected="false" data-art="rcp">3. Verified Receipt</button>
     </div>
-    <span style="font-size:.82rem;color:var(--mu)">Illustrative Phase 0 schema</span>
+    <span style="font-size:.82rem;color:var(--mu)">Illustrative UCAN 1.0 sketch (not final)</span>
   </div>
   <pre id="art-code"></pre>
 </div>
@@ -254,25 +254,30 @@ document.querySelectorAll(".tab").forEach(function(t){t.onclick=function(){docum
 
 var arts={
   del:JSON.stringify({
-    iss:"did:pkh:eip155:314159:0x71C...9A4",
-    aud:"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
-    att:[{with:"filecoinpay://314159/rail/42",can:"filecoinpay/settle",nb:{maxCumulativeUsdfc:"50000000",asset:"USDFC"}}],
+    iss:"<owner identity per ucan-gate EVM profile>",
+    aud:"<agent did:key>",
+    sub:"<owner identity>",
+    cmd:"/filecoinpay/settle",
+    pol:[["==",".railId",42],["<=",".untilEpoch",4100000]],
     exp:1796850000,
-    sig:{varsig:"0x340171...",profile:"eip712-secp256k1-v1",chainId:314159}
+    nonce:"<random>",
+    meta:{"ucan-gate/maxCumulativeUsdfc":"50000000000000000000"}
   },null,2),
   inv:JSON.stringify({
-    iss:"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
-    aud:"did:web:gate.ucan-pay.example",
+    iss:"<agent did:key>",
+    aud:"<gate service DID>",
+    sub:"<owner identity>",
     cmd:"/filecoinpay/settle",
-    args:{railId:42,amountUsdfc:"5000000"},
-    prf:["bafyreib2rxk3rybk3aobmv5dgudb4v6o4..."],
-    nonce:"9f8c2a1d"
+    args:{railId:42,untilEpoch:4090000},
+    prf:["<delegation CID>"],
+    nonce:"<random>",
+    exp:1796843000
   },null,2),
   rcp:JSON.stringify({
-    ran:"bafyreih7x9k2m4p1q8z5v3n6w0r2t4y6u8...",
-    out:{ok:{txHash:"0x9a4f...c81e",contract:"0xFilecoinPayV1",blockDepth:12,settledUsdfc:"5000000"}},
-    status:"FINALIZED",
-    ledgerPrev:"bafyreig4d2s8a1f3e5c7b9d0f2a4c6e8b0..."
+    iss:"<executor DID>",
+    ran:"<invocation CID>",
+    out:{ok:{chainId:314159,txHash:"0x...",blockNumber:0,blockHash:"0x...",contract:"0x..."}},
+    meta:{"ucan-gate/ledgerPrev":"<CID>"}
   },null,2)
 };
 var ac=$("art-code");
